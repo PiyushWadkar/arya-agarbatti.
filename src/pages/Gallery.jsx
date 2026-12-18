@@ -1,0 +1,12 @@
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';import Page,{PageHero} from '../components/Page.jsx';import {gsap,reduced} from '../animations/gsap.js';import {gallery,items} from '../data.js';
+const cats=['All','Product','Burning & smoke','Brand'];
+export default function Gallery(){const [cat,setCat]=useState('All'),[lb,setLb]=useState(null);const g=useRef(),box=useRef();
+const list=gallery.filter(x=>cat==='All'||x.cat===cat);
+useLayoutEffect(()=>{if(reduced())return;const c=gsap.context(()=>{gsap.fromTo('.g-i',{opacity:0,y:50,scale:.94},{opacity:1,y:0,scale:1,duration:.8,stagger:.07,ease:'power3.out'})},g);return()=>c.revert()},[cat]);
+useEffect(()=>{if(lb===null)return;const k=e=>{if(e.key==='Escape')setLb(null);if(e.key==='ArrowRight')setLb(i=>(i+1)%list.length);if(e.key==='ArrowLeft')setLb(i=>(i-1+list.length)%list.length)};addEventListener('keydown',k);document.body.style.overflow='hidden';if(!reduced())gsap.fromTo(box.current,{opacity:0,scale:.94},{opacity:1,scale:1,duration:.5,ease:'power3.out'});return()=>{removeEventListener('keydown',k);document.body.style.overflow=''}},[lb]);
+return <Page title="Gallery"><PageHero kicker="Gallery" title="Moments in fragrance." lead="Product photography, glowing embers and rising smoke from the ARYA AGARBATTI world." img={items[3].scene} accent="#1f3a73" word="Gallery" tags={['Product','Burning & smoke','Brand']}/>
+<section className="sec"><div className="filters" role="tablist">{cats.map(c=><button key={c} role="tab" aria-selected={cat===c} className={cat===c?'on':''} onClick={()=>setCat(c)}>{c}</button>)}</div>
+<div className="gal" ref={g}>{list.map((x,i)=><button key={x.src} className="g-i" onClick={()=>setLb(i)} aria-label={'Open '+x.t}><img src={x.src} alt={x.t} loading="lazy"/><span><em>{x.cat}</em>{x.t}</span></button>)}</div>
+<p className="ph gnote">[Placeholder] Lifestyle photography will appear here once you add your own images in <code>src/data.js</code>.</p></section>
+{lb!==null&&list[lb]&&<div className="lb" onClick={()=>setLb(null)} role="dialog" aria-modal="true"><div ref={box} className="lb-in" onClick={e=>e.stopPropagation()}><img src={list[lb].src} alt={list[lb].t}/><p>{list[lb].t}</p>
+<button className="lb-x" onClick={()=>setLb(null)} aria-label="Close">×</button><button className="lb-p" onClick={()=>setLb((lb-1+list.length)%list.length)} aria-label="Previous">‹</button><button className="lb-n" onClick={()=>setLb((lb+1)%list.length)} aria-label="Next">›</button></div></div>}</Page>;}
