@@ -103,10 +103,12 @@ export default function Navbar({ ready }) {
 
   const go = (id) => (e) => {
     e.preventDefault()
-<<<<<<< HEAD
-    if (id === 'about') return window.location.assign('/about.html')
-=======
->>>>>>> 45e593ec028341f7821874311867d9756a141ae9
+
+    if (id === 'about') {
+      setOpen(false)
+      return window.location.assign('/about.html')
+    }
+
     setOpen(false)
     setTimeout(() => scrollToId(id), open ? 450 : 0)
   }
