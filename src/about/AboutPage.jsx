@@ -105,7 +105,7 @@ export default function AboutPage() {
 
   return (
     <div ref={root} onClickCapture={leave}>
-      <Navbar ready />
+      <Navbar ready variant="about" />
       <i className="ap-progress" aria-hidden="true" />
       <main>
         <section className="hero ap-hero" id="top">
@@ -141,29 +141,17 @@ export default function AboutPage() {
           </ul>
         </section>
 
-        <section className="section ap-stand">
-          <div className="wrap">
-            <Title>What we stand for</Title>
-            <p className="ap-intro">Three things guide every stick: what goes into it, who finishes it and how it feels in your room.</p>
-            {values.map(([t, lead, more, tags, c], k) => {
-              const Icon = icons[k]
-              return (
-                <article className="ap-value" key={t} style={{ '--c': c }}>
-                  <div className="ap-art"><div {...hover}>
-                    <i className="ap-dial ap-spin" aria-hidden="true" />
-                    <span className="ap-icon" aria-hidden="true"><Icon /></span>
-                  </div></div>
-                  <div className="ap-info">
-                    <h3>{t}</h3>
-                    <p className="ap-big">{lead}</p>
-                    <p>{more}</p>
-                    <ul>{tags.map((x) => <li key={x}>{x}</li>)}</ul>
-                  </div>
-                </article>
-              )
-            })}
+        <div className="marquee" aria-hidden="true">
+          <div className="mq-track">
+            {[0, 1].map((k) => (
+              <div className="mq-set" key={k}>
+                {[...products, ...products].map((p, i) => (
+                  <span key={i}><i style={{ background: p.color }} />{p.name}<b>✦</b></span>
+                ))}
+              </div>
+            ))}
           </div>
-        </section>
+        </div>
 
         <section className="section ap-how">
           <Title>How it’s made</Title>
@@ -177,22 +165,6 @@ export default function AboutPage() {
                 </div></li>
               ))}
             </ol>
-          </div>
-        </section>
-
-        <section className="section ap-quality">
-          <div className="blob b-gold" style={{ bottom: 0, right: '-10%' }} />
-          <div className="wrap ap-two">
-            <div className="ap-focus">
-              <div className="ap-mask ap-window" {...hover}>
-                <img className="ap-zoom" src="/images/about/stick.jpg" alt="An incense stick burning among rose petals" />
-                <i className="ap-sheen" aria-hidden="true" />
-              </div>
-            </div>
-            <div>
-              <Title>Our commitment to quality</Title>
-              <ul className="ap-checks">{quality.map(([t, d]) => <li className="ap-check" key={t}><h3>{t}</h3><p>{d}</p></li>)}</ul>
-            </div>
           </div>
         </section>
 

@@ -11,7 +11,7 @@ const links = [
   { id: 'contact', label: 'Contact' },
 ]
 
-export default function Navbar({ ready }) {
+export default function Navbar({ ready, variant = 'home' }) {
   const bar = useRef(null)
   const menu = useRef(null)
 
@@ -116,9 +116,9 @@ export default function Navbar({ ready }) {
   return (
     <>
       <header
-        ref={bar}
-        className={`nav ${solid ? 'is-solid' : ''} ${hidden ? 'is-hidden' : ''}`}
-      >
+  ref={bar}
+className={`nav ${variant === 'about' ? 'nav-about' : ''} ${solid ? 'is-solid' : ''} ${hidden ? 'is-hidden' : ''}`}
+>
         <a
           href="#top"
           className="brand"

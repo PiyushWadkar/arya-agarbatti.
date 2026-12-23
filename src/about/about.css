@@ -110,3 +110,16 @@ main h3{font-size:clamp(1.3rem,2vw,1.8rem);font-weight:500}
     height: 220px;
   }
 }
+/* ---------- soft off-white backgrounds ---------- */
+
+
+main > .marquee { margin-top: 0; }
+.ap-step p, .ap-scents p, .ap-aims p, .ap-text { font-size: 1.1rem; }
+
+/* About Page Navbar */
+.nav.nav-about:not(.is-solid) {
+  background: transparent !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
