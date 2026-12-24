@@ -1456,3 +1456,38 @@ ul { list-style: none; }
 .hero-cta .btn:hover {
   transform: none;
 }
+/* ---------- soft off-white backgrounds ---------- */
+:root { --paper: #ffffff; }
+.hero, .about, .art, .heritage, .contact, .intro { background: #ffffff; }
+.collection { background-color: #ffffff; }
+
+.blob { display: none; }
+.val { background: #fff; }
+
+/* logo in the corner */
+.nav { padding-left: 24px; padding-right: 24px; }
+/* fragrance section: less empty space at the sides */
+.art .wrap { max-width: none; }
+
+/* ---------- larger small text ---------- */
+.nav-links a, .nav-cta { font-size: 1rem; }
+.brand-sub { font-size: .75rem; }
+.btn, .kinds label { font-size: 1rem; }
+.hero-cue { font-size: .9rem; }
+.art-notes dd, .art-progress button { font-size: 1.05rem; }
+.her-text p { font-size: 1.1rem; }
+.foot-sub, .foot-col > a, .foot-col > span { font-size: 1.05rem; }
+.foot-bottom { font-size: .98rem; }
+.foot-logo small { font-size: .78rem; }
+.intro-skip { font-size: .95rem; }
+
+.nav.is-transparent {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+/* smooth cross-fade when moving between pages (browsers without support simply load as before) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .6s; animation-timing-function: ease; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

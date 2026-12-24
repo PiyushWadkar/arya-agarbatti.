@@ -96,7 +96,7 @@ export default function Intro({ onReveal, onDone }) {
 
     function frame(t) {
       let g = x.createLinearGradient(0, 0, W, H)
-      g.addColorStop(0, '#fffdf8'); g.addColorStop(0.55, '#f4eadb'); g.addColorStop(1, '#dcc7a6')
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#ffffff'); g.addColorStop(1, '#ffffff')
       x.fillStyle = g; x.fillRect(0, 0, W, H)
       g = x.createRadialGradient(1700, -60, 0, 1700, -60, 1300)
       g.addColorStop(0, 'rgba(255,214,130,.55)'); g.addColorStop(1, 'rgba(255,214,130,0)')

@@ -9,7 +9,6 @@ import About from './components/About'
 import Collection from './components/Collection'
 import Art from './components/Art'
 import Heritage from './components/Heritage'
-import Contact from './components/Contact'
 import Footer from './components/Footer'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -45,7 +44,6 @@ export default function App() {
         <Collection />
         <Art />
         <Heritage />
-        <Contact />
       </main>
       <Footer />
     </>

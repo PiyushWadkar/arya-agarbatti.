@@ -1,0 +1,59 @@
+.sc { background: #fff; padding-top: 84px; }
+.sc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sc-track { display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.sc-scene { --p: 0; flex: 0 0 100%; scroll-snap-align: start; overflow: hidden; min-height: max(560px, calc(100svh - 170px)); display: grid; grid-template-columns: 1fr 1.4fr 1fr; grid-template-rows: auto 1fr; align-items: center; gap: 0 2rem; padding: 0 clamp(20px, 5vw, 80px); background: radial-gradient(ellipse at 50% 70%, var(--t), #fff 65%); }
+.sc-name { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--c); font-size: clamp(3rem, 11vw, 10rem); line-height: 1.1; letter-spacing: -.04em; transform: translateX(calc(var(--p) * 45%)); }
+.sc-notes { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--c); transform: translateX(calc(var(--p) * 120px)); }
+.sc-notes li { padding: .9rem 0 .9rem 1.2rem; }
+.sc-notes b { display: block; color: var(--c); text-transform: capitalize; }
+.sc-text { transform: translateX(calc(var(--p) * 220px)); }
+.sc-text p { margin: .8rem 0 1.4rem; color: var(--muted); }
+.sc-art { position: relative; height: 100%; min-height: 420px; display: grid; place-items: center; overflow: hidden; perspective: 900px; }
+.sc-box { position: relative; height: min(48svh, 440px); box-shadow: 24px 30px 40px -22px rgba(60, 35, 20, .5); transform: rotateY(calc(var(--p) * 55deg)); }
+.sc-fx { position: absolute; inset: 0; transform: translateX(calc(var(--p) * -35%)); }
+.sc-fx i { position: absolute; left: 50%; top: 50%; opacity: 0; }
+
+/* Rose: petals unfurl in a spiral and the pack blooms open */
+.sc-rose i { width: 26px; height: 34px; margin: -17px -13px; border-radius: 80% 10% 70% 30%; background: linear-gradient(140deg, #f5b8c4, #a8324f); }
+.sc-rose.on i { animation: unfurl 2.4s calc(var(--i) * 70ms) cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes unfurl { from { opacity: 0; transform: rotate(0) translateY(0) scale(.2); } to { opacity: .8; transform: rotate(calc(var(--i) * 137.5deg)) translateY(calc(-90px - var(--i) * 7px)) scale(1); } }
+.sc-rose.on .sc-box { animation: bloom 1.6s ease both; }
+@keyframes bloom { from { clip-path: circle(0 at 50% 38%); } to { clip-path: circle(100% at 50% 38%); } }
+
+/* Lavender: buds ride a sideways breeze and the pack sways */
+.sc-lavender i { left: -8%; top: calc(8% + var(--i) * 5.4%); width: 9px; height: 16px; border-radius: 50%; background: #8d7cc3; box-shadow: 8px 10px 0 -1px #a996d6, -6px 20px 0 -2px #7565ad; }
+.sc-lavender.on i { animation: breeze calc(5s + var(--i) * .23s) calc(var(--i) * -.7s) linear infinite; }
+@keyframes breeze { 0% { left: -8%; transform: translateY(0) rotate(50deg); opacity: 0; } 25% { transform: translateY(-34px) rotate(80deg); opacity: .9; } 65% { transform: translateY(26px) rotate(55deg); opacity: .9; } 100% { left: 108%; transform: translateY(-10px) rotate(75deg); opacity: 0; } }
+.sc-lavender.on .sc-box { transform-origin: 50% 0; animation: sway 3s ease-out; }
+@keyframes sway { 0% { rotate: 11deg; } 25% { rotate: -7deg; } 50% { rotate: 4deg; } 75% { rotate: -2deg; } 100% { rotate: 0deg; } }
+
+/* Mogra: blossoms open one by one, as on a summer night */
+.sc-mogra i { left: calc(8% + mod(var(--i) * 37, 84) * 1%); top: calc(6% + mod(var(--i) * 53, 86) * 1%); width: 34px; height: 34px; margin: -17px; background: radial-gradient(circle, #e4b84a 0 12%, transparent 13%), radial-gradient(circle at 50% 18%, #fff 0 22%, transparent 23%), radial-gradient(circle at 82% 42%, #fff 0 22%, transparent 23%), radial-gradient(circle at 70% 80%, #fff 0 22%, transparent 23%), radial-gradient(circle at 30% 80%, #fff 0 22%, transparent 23%), radial-gradient(circle at 18% 42%, #fff 0 22%, transparent 23%); filter: drop-shadow(0 3px 5px rgba(23, 80, 63, .5)); }
+.sc-mogra.on i { animation: open .9s calc(var(--i) * 190ms) cubic-bezier(.3,1.6,.5,1) forwards; }
+@keyframes open { from { opacity: 0; scale: 0; rotate: -120deg; } to { opacity: 1; scale: 1; rotate: 0deg; } }
+.sc-mogra.on .sc-box { animation: rise 1.8s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes rise { from { translate: 0 110%; } to { translate: 0 0; } }
+
+/* Sandalwood: grain rings ripple outward and the pack turns like on a lathe */
+.sc-sandalwood i { width: calc(90px + var(--i) * 46px); aspect-ratio: 1 / .92; translate: -50% -50%; border: 2px solid #b98a57; border-radius: 48% 52% 46% 54%; }
+.sc-sandalwood.on i { animation: grain 4.8s calc(var(--i) * .22s) ease-in-out infinite; }
+@keyframes grain { 0%, 100% { opacity: .12; scale: .92; rotate: 0deg; } 50% { opacity: .65; scale: 1.04; rotate: 14deg; } }
+.sc-sandalwood.on .sc-box { animation: lathe 1.8s cubic-bezier(.15,.7,.2,1); }
+@keyframes lathe { from { rotate: y 720deg; } to { rotate: y 0deg; } }
+
+.sc-rail { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 18px; }
+.sc-rail button { font: inherit; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: .5rem 1.1rem; cursor: pointer; }
+.sc-rail button[aria-current="true"] { background: var(--c); border-color: var(--c); color: #fff; }
+.sc-rail button:disabled { opacity: .35; cursor: default; }
+
+@media (max-width: 900px) {
+  .sc-scene { grid-template-columns: 1fr; align-content: start; padding-bottom: 2rem; }
+  .sc-art { order: -1; min-height: 380px; }
+  .sc-name { order: -2; }
+  .sc-box { height: 320px; }
+  .sc-notes, .sc-text { margin-top: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-scene * { animation: none !important; }
+  .sc-fx { display: none; }
+}

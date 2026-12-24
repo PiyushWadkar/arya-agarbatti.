@@ -40,3 +40,21 @@ export function scrollToId(id) {
   const y = target.getBoundingClientRect().top + window.scrollY
   scrollToY(id === 'top' ? 0 : y)
 }
+
+// Contact lives on its own page (/contact.html). Send "contact" links there when this page has no #contact section.
+if (typeof window !== 'undefined') {
+  const goContact = () => window.location.replace('/contact.html')
+  if (window.location.pathname === '/' && window.location.hash === '#contact') goContact()
+  window.addEventListener('click', (e) => {
+    const el = e.target.closest?.('a[href="#contact"], .heritage .btn-dark, .collection .btn-gold')
+    if (el && !document.getElementById('contact')) { e.preventDefault(); e.stopPropagation(); window.location.assign('/contact.html') }
+  }, true)
+}
+
+// The Navbar's Collection link opens the separate Collection page. Other Home buttons still scroll as before.
+if (typeof window !== 'undefined') {
+  window.addEventListener('click', (e) => {
+    const link = e.target.closest?.('.nav-links a[href="#collection"], .menu a[href="#collection"]')
+    if (link && window.location.pathname !== '/collection.html') { e.preventDefault(); e.stopPropagation(); window.location.assign('/collection.html') }
+  }, true)
+}

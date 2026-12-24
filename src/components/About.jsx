@@ -331,26 +331,6 @@ export default function About() {
         </div>
       </div>
 
-      {/* What we stand for */}
-      <div className="wrap">
-        <ul className="about-values">
-          {values.map((v) => (
-            <li className={`val val-${v.c}`} key={v.t}>
-              <div className="val-image">
-                <img
-                  src={v.image}
-                  alt={v.alt}
-                  loading="lazy"
-                />
-              </div>
-
-              <h3>{v.t}</h3>
-              <p>{v.d}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-
       {/* Product marquee */}
       <div className="marquee" aria-hidden="true">
         <div className="mq-track">

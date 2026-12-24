@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   build: {
     rollupOptions: {
-      input: ['index.html', 'about.html']
+      input: ['index.html', 'about.html', 'contact.html', 'showcase.html', 'collection.html']
     }
   }
 })
