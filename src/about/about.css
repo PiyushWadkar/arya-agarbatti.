@@ -41,7 +41,13 @@ main h3{font-size:clamp(1.3rem,2vw,1.8rem);font-weight:500}
 .ap-hero .hero-stage{top:90px}
 }
 
+<<<<<<< HEAD
 .ap-story{background:#fff}
+=======
+.ap-story {
+  background: #ffffff;
+}
+>>>>>>> 1e8ffe7e812a94e0bbcd6644913a2107a2a486d3
 .ap-text{margin-top:1.8rem;color:var(--muted);max-width:56ch}
 .ap-text p{margin-top:1.1rem}
 .ap-text .ap-big{font-size:clamp(1.35rem,2vw,1.9rem);line-height:1.45;color:var(--ink)}
@@ -123,6 +129,21 @@ main > .marquee { margin-top: 0; }
   -webkit-backdrop-filter: none;
   box-shadow: none;
 }
+<<<<<<< HEAD
 
 /* every About section on plain white */
 main > section.section { background: #fff; }
+=======
+/* Make entire About page background white */
+main {
+  background: #ffffff;
+}
+
+
+.ap-stand,
+.ap-how,
+.ap-story,
+.ap-vision {
+  background: #ffffff !important;
+}
+>>>>>>> 1e8ffe7e812a94e0bbcd6644913a2107a2a486d3

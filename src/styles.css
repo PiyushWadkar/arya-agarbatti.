@@ -1486,8 +1486,12 @@ ul { list-style: none; }
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: none;
+<<<<<<< HEAD
 }
 /* smooth cross-fade when moving between pages (browsers without support simply load as before) */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .6s; animation-timing-function: ease; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+=======
+}
+>>>>>>> 1e8ffe7e812a94e0bbcd6644913a2107a2a486d3
