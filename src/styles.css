@@ -1495,3 +1495,16 @@ ul { list-style: none; }
 =======
 }
 >>>>>>> 1e8ffe7e812a94e0bbcd6644913a2107a2a486d3
+
+.after-merge-marker {}
+/* home hero: same size and position as the About and Contact heroes */
+@media (min-width: 861px) {
+  .hero { container-type: size; height: min(100svh, calc(56.25vw + 84px)); background: linear-gradient(90deg, #edeae5, #f3efe6 20%, #f7ede1 40%, #f7e7d7 60%, #f3e1c9 80%, #ecdcc3); }
+  .hero .hero-stage { top: 84px; }
+  .hero .hero-video-wrap { inset: 0; }
+  /* keep the button on the same spot inside the video frame */
+  .hero .hero-cta { left: 6%; bottom: auto; top: calc(84px + (100cqh - 84px) / 2 + 56.25cqw * .33); }
+}
+/* pack artwork proportions */
+.box3d { --w: calc(var(--h) * .41); }
+@media (max-width: 860px) { .hero .hero-cta { position: relative; left: auto; bottom: auto; justify-content: center; padding: 20px 20px 30px; } }

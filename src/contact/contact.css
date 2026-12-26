@@ -69,3 +69,12 @@
 .cp-find h3 { font-size: 1.6rem; }
 .cp .kinds label, .cp .field input, .cp .field textarea, .cp .btn { font-size: 1.1rem; }
 .cp .field span { font-size: 1rem; }
+
+/* same hero size and position as Home and About */
+@media (min-width: 861px) {
+  .cp-hero { position: relative; height: min(100svh, calc(56.25vw + 84px)); min-height: 520px; padding-top: 0; overflow: hidden; }
+  .cp-film { position: absolute; inset: 84px 0 0; }
+  .cp-film video { height: 100%; aspect-ratio: auto; }
+  .cp-hit { left: 5.9%; top: calc(50% + 56.25vw * .173); width: 12.8%; height: calc(56.25vw * .064); }
+}
+

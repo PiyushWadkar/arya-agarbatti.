@@ -31,7 +31,7 @@ main h3{font-size:clamp(1.3rem,2vw,1.8rem);font-weight:500}
 @media(max-width:860px){
 .ap-two,.ap-values{grid-template-columns:1fr}
 .ap-hero.hero{height:auto;min-height:0;padding-top:64px}
-.ap-hero .hero-stage{aspect-ratio:1920/970}
+.ap-hero .hero-stage{aspect-ratio:16/9}
 .ap-hero .hero-cue{display:none}
 }
 @media(max-width:520px){.ap-track{grid-template-columns:1fr}}
@@ -147,3 +147,10 @@ main {
   background: #ffffff !important;
 }
 >>>>>>> 1e8ffe7e812a94e0bbcd6644913a2107a2a486d3
+
+/* same hero size and position as Home and Contact */
+@media(min-width:861px){
+.ap-hero.hero{height:min(100svh,calc(56.25vw + 84px))}
+.ap-hero .hero-stage{top:84px}
+.ap-hero .hero-video-wrap{inset:0}
+}
