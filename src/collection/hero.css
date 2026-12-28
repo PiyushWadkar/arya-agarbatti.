@@ -1,0 +1,32 @@
+.gl-head .lead { margin-inline: auto; }
+.gl-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 1300px; margin: 48px auto 0; }
+.gl-cat { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 0 18px 28px; font: inherit; color: var(--ink); cursor: pointer; border: 1px solid var(--line); border-radius: 999px 999px 24px 24px; background: linear-gradient(var(--t), #fff 75%); transition: translate .4s, box-shadow .4s; }
+.gl-cat:hover, .gl-cat:focus-visible { translate: 0 -8px; box-shadow: 0 30px 40px -28px var(--c); }
+.gl-cat strong { font-size: clamp(1.7rem, 2.8vw, 2.6rem); color: var(--c); }
+.gl-visual { position: relative; width: 100%; height: 290px; margin-top: 40px; }
+.gl-visual img { position: absolute; left: 50%; bottom: 10px; height: 230px; translate: -82% 0; rotate: -8deg; filter: drop-shadow(0 14px 14px rgba(50, 25, 15, .3)); transition: rotate .5s; }
+.gl-visual img:last-child { height: 260px; translate: -30% 0; rotate: 5deg; }
+.gl-cat:hover img { rotate: -13deg; }
+.gl-cat:hover img:last-child { rotate: 9deg; }
+.gl-bits { position: absolute; inset: 0; pointer-events: none; }
+.gl-bits i { position: absolute; left: calc(6% + mod(var(--i) * 41, 88) * 1%); top: calc(8% + mod(var(--i) * 29, 80) * 1%); width: 16px; height: 22px; animation: gl-float calc(4s + var(--i) * .4s) ease-in-out infinite alternate; }
+.gl-rose .gl-bits i { background: #d4677e; border-radius: 80% 10% 70% 30%; }
+.gl-lavender .gl-bits i { width: 8px; height: 18px; border-radius: 50%; background: #9276c6; box-shadow: 7px 9px 0 -1px #b29ddb; }
+.gl-mogra .gl-bits i { width: 18px; height: 18px; background: #fffdf4; border: 1px solid #9cc3a6; border-radius: 50% 0; }
+.gl-sandalwood .gl-bits i { width: 24px; height: 7px; border-radius: 4px; background: #b27c4d; }
+@keyframes gl-float { from { transform: translateY(-10px) rotate(-20deg); } to { transform: translateY(14px) rotate(35deg); } }
+.gl-visual img { animation: gl-turn 6s ease-in-out infinite alternate; }
+.gl-visual img:last-child { animation-delay: -3s; }
+@keyframes gl-turn { from { transform: perspective(700px) rotateY(-28deg); } to { transform: perspective(700px) rotateY(28deg); } }
+.gl-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 96px 0 24px; }
+.gl-head h1 { font-size: clamp(2rem, 4.4vw, 3.8rem); margin: 0; }
+.gl-head .lead { margin-block: .4rem 0; }
+.gl-cats { width: 100%; margin-top: clamp(16px, 4svh, 40px); }
+.gl-visual { height: clamp(180px, 36svh, 330px); margin-top: 24px; }
+.gl-visual img { height: 80%; }
+.gl-visual img:last-child { height: 90%; }
+.gl-hero { margin-inline: calc(50% - 50vw); padding-inline: clamp(12px, 4vw, 64px); background: linear-gradient(90deg, #edeae5, #f3efe6 20%, #f7ede1 40%, #f7e7d7 60%, #f3e1c9 80%, #ecdcc3); }
+.gl-cats { max-width: 1400px; margin-inline: auto; }
+.gl-cat { border-color: #dcc08a; }
+@media (max-width: 1000px) { .gl-cats { grid-template-columns: 1fr 1fr; } .gl-hero { min-height: 0; } }
+@media (max-width: 560px) { .gl-cats { grid-template-columns: 1fr; } }

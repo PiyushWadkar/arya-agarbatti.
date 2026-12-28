@@ -1,27 +1,40 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { prefersReducedMotion, scrollToId } from '../lib/scroll'
-import { categories } from './data'
-import { products } from '../data/products'
+import { categories, allProducts } from './data'
+import SelectionPanel, { Stepper } from './SelectionPanel'
 import './gallery.css'
+import './hero.css'
 
 gsap.registerPlugin(ScrollTrigger)
+const KEY = 'arya-selection'
+const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {} } catch { return {} } }
 
-// Four packet reveals, rotated so neighbouring products never enter the same way.
-const reveals = [
-  [{ clipPath: 'circle(0% at 50% 100%)' }, { clipPath: 'circle(150% at 50% 100%)' }],
-  [{ clipPath: 'inset(0 50% 0 50%)' }, { clipPath: 'inset(0 0% 0 0%)' }],
-  [{ clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)', x: -50 }, { clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)', x: 0 }],
-  [{ clipPath: 'inset(50% 0 50% 0)', scale: 1.18 }, { clipPath: 'inset(0% 0 0% 0)', scale: 1 }],
-]
+const tilt = (e) => {
+  if (e.pointerType !== 'mouse' || prefersReducedMotion()) return
+  const r = e.currentTarget.getBoundingClientRect()
+  e.currentTarget.style.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 14}deg`)
+  e.currentTarget.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 22}deg`)
+}
+const level = (e) => { e.currentTarget.style.removeProperty('--rx'); e.currentTarget.style.removeProperty('--ry') }
 const bits = (n) => Array.from({ length: n }, (_, i) => <i key={i} style={{ '--i': i }} />)
-
 export default function Gallery() {
   const root = useRef(null)
+  const fab = useRef(null)
   const [filter, setFilter] = useState('rose')
-  const shown = categories.filter((c) => c.id === filter)
+  const [picked, setPicked] = useState(load)
+  const [open, setOpen] = useState(false)
+  const cat = categories.find((c) => c.id === filter)
+  const items = allProducts.filter((p) => picked[p.id]).map((p) => ({ ...p, qty: picked[p.id] }))
 
+  useEffect(() => { try { sessionStorage.setItem(KEY, JSON.stringify(picked)) } catch { /* storage blocked */ } }, [picked])
+
+  useEffect(() => {
+    if (items.length && !prefersReducedMotion()) gsap.fromTo(fab.current, { scale: 1.25, rotate: -8 }, { scale: 1, rotate: 0, duration: 0.6, ease: 'elastic.out(1, .4)' })
+  }, [items.length])
+
+  // hero entrance, as on the original page
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
@@ -34,28 +47,49 @@ export default function Gallery() {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.gl-list', { opacity: 0, y: 30, duration: 0.6 })
-      gsap.utils.toArray('.gl-item').forEach((item, n) => {
-        const q = gsap.utils.selector(item)
-        const [from, to] = reveals[n % reveals.length]
-        gsap.timeline({ scrollTrigger: { trigger: item, start: 'top 88%' } })
-          .fromTo(q('.gl-pack'), from, { ...to, duration: 1.4, ease: 'power3.inOut', clearProps: 'clipPath' })
-          .from(q('.gl-box'), { rotationY: n % 2 ? 70 : -70, y: 70, z: -200, duration: 1.8, ease: 'expo.out' }, 0)
-          .from(q('.gl-rings'), { scale: 0.3, opacity: 0, duration: 1, ease: 'power2.out' }, 0.2)
-          .from(q('.gl-info > *'), { x: n % 2 ? -50 : 50, opacity: 0, stagger: 0.09, duration: 1, ease: 'power3.out', clearProps: 'transform,opacity' }, 0.35)
-        const scrub = { trigger: item, start: 'top bottom', end: 'bottom top', scrub: 1 }
-        gsap.fromTo(q('.gl-swing'), { rotationY: n % 2 ? 24 : -24, y: 20 }, { rotationY: n % 2 ? -24 : 24, y: -30, ease: 'none', scrollTrigger: scrub })
-        gsap.fromTo(q('.gl-bits'), { y: 90 }, { y: -90, ease: 'none', scrollTrigger: scrub })
+      gsap.from('.gl-line', { opacity: 0, y: 16, duration: 0.7, scrollTrigger: { trigger: '.gl-line', start: 'top 92%' } })
+      gsap.utils.toArray('.gl-item').forEach((el, n) => {
+        gsap.from(el, { opacity: 0, y: 48, rotationX: 8, transformPerspective: 1200, duration: 1, delay: (n % 4) * 0.08, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: el, start: 'top 90%' } })
+        gsap.fromTo(el.querySelector('.gl-swing'), { rotationY: -10 }, { rotationY: 10, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 1 } })
       })
     }, root)
     ScrollTrigger.refresh()
     return () => ctx.revert()
   }, [filter])
 
-  const choose = (id) => { setFilter(id); scrollToId('explore') }
+  const setQty = (id, n) => setPicked((all) => {
+    const next = { ...all, [id]: Math.min(n, 99) }
+    if (n < 1) delete next[id]
+    return next
+  })
+
+  // cards turn away before the next fragrance arrives
+  const change = (id) => {
+    const cards = root.current.querySelectorAll('.gl-item')
+    gsap.killTweensOf(cards)
+    if (prefersReducedMotion()) return setFilter(id)
+    if (id === filter) return gsap.to(cards, { opacity: 1, y: 0, duration: 0.3 })
+    gsap.to(cards, { opacity: 0, y: -24, duration: 0.3, stagger: 0.04, ease: 'power2.in', onComplete: () => setFilter(id) })
+  }
+  const choose = (id) => { change(id); scrollToId('explore') }
+
+  // a copy of the packet arcs into the selection button
+  const add = (e, id) => {
+    const img = e.currentTarget.closest('.gl-item').querySelector('.gl-box img')
+    setQty(id, 1)
+    if (prefersReducedMotion()) return
+    const from = img.getBoundingClientRect()
+    const to = fab.current.getBoundingClientRect()
+    const copy = img.cloneNode()
+    copy.className = 'gl-fly'
+    Object.assign(copy.style, { left: `${from.left}px`, top: `${from.top}px`, height: `${from.height}px`, width: `${from.width}px`, transform: 'none' })
+    root.current.appendChild(copy)
+    gsap.to(copy, { x: to.left + to.width / 2 - from.left - from.width / 2, duration: 0.9, ease: 'power1.in' })
+    gsap.to(copy, { y: to.top + to.height / 2 - from.top - from.height / 2, scale: 0.1, duration: 0.9, ease: 'power2.in', onComplete: () => copy.remove() })
+  }
 
   return (
-    <div className="gl" id="collection" ref={root}>
+    <div className="gl" id="collection" ref={root} style={{ '--c': cat.color, '--t': cat.tint }}>
       <section className="gl-hero">
       <header className="gl-head">
         <h1>Our fragrance collection</h1>
@@ -75,44 +109,49 @@ export default function Gallery() {
           </button>
         ))}
       </div>
-
       </section>
 
       <div id="explore" />
-      <div className="gl-filter" role="group" aria-label="Filter by fragrance">
+      <div className="gl-filter" role="group" aria-label="Choose a fragrance">
         {categories.map((c) => (
-          <button key={c.id} aria-pressed={filter === c.id} onClick={() => choose(c.id)}>{c.name}</button>
+          <button key={c.id} style={{ '--c': c.color }} aria-pressed={filter === c.id} onClick={() => change(c.id)}>{c.name}</button>
         ))}
       </div>
 
-      <div className="gl-list" key={filter}>
-        {shown.flatMap((c) => c.items.map((p) => (
-          <article key={p.name} className={`gl-item gl-${c.id}`} style={{ '--c': c.color, '--t': c.tint }}>
-            <div className="gl-stage">
-              <div className="gl-rings" aria-hidden="true"><span /><span /><span /></div>
-              <div className="gl-bits" aria-hidden="true">{bits(8)}</div>
-              <div className="gl-pack">
-                <div className="gl-swing">
-                  <div className="gl-box">
-                    <img src={p.img} alt={`${p.name} agarbatti packet`} />
-                    <img className="gl-back" src={p.img} alt="" />
-                    <span className="gl-left" /><span className="gl-right" /><span className="gl-top" />
-                  </div>
-                </div>
+      <section className={`gl-scene gl-${cat.id}`} key={filter} aria-label={`${cat.name} fragrances`}>
+        <p className="gl-line">{cat.line}</p>
+        <div className="gl-grid">
+          {cat.items.map((p) => (
+            <article key={p.id} className={`gl-item ${picked[p.id] ? 'is-picked' : ''}`}>
+              <div className="gl-stage" onPointerMove={tilt} onPointerLeave={level}>
+                <div className="gl-tilt"><div className="gl-swing"><div className="gl-spin"><div className="gl-box">
+                  <img src={p.img} alt={`${p.name} incense stick packet`} />
+                  <img className="gl-back" src={p.img} alt="" />
+                  <span className="gl-left" /><span className="gl-right" /><span className="gl-top" />
+                </div></div></div></div>
               </div>
-            </div>
-            <div className="gl-info">
-              <span className="gl-tag">{c.name} collection</span>
               <h3>{p.name}</h3>
               <p>{p.about}</p>
               <dl>
-                {Object.entries(products.find((x) => x.id === c.id).notes).map(([k, v]) => <div key={k}><dt>{k} notes</dt><dd>{v}</dd></div>)}
+                <dt>Character</dt><dd>{p.notes}</dd>
+                <dt>When to light it</dt><dd>{p.use}</dd>
               </dl>
-              <a className="btn btn-gold" href="#contact">Enquire about {p.name}</a>
-            </div>
-          </article>
-        )))}
-      </div>
+              {picked[p.id] ? (
+                <div className="gl-actions">
+                  <Stepper name={p.name} qty={picked[p.id]} setQty={(n) => setQty(p.id, n)} />
+                  <button className="gl-link" onClick={() => setQty(p.id, 0)}>Remove</button>
+                </div>
+              ) : <button className="gl-main" onClick={(e) => add(e, p.id)}>Add to selection</button>}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <button ref={fab} style={{ visibility: items.length ? 'visible' : 'hidden' }} className="gl-fab" onClick={() => setOpen(true)} aria-label={`Open your selection, ${items.length} products`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Zm4 0a3 3 0 0 1 6 0" /></svg>
+        <b>{items.length}</b>
+      </button>
+      <SelectionPanel open={open} onClose={() => setOpen(false)} items={items} setQty={setQty} clear={() => setPicked({})} />
     </div>
   )
 }
