@@ -142,3 +142,9 @@ main > section.section,
 .ap-hero .hero-stage{top:84px}
 .ap-hero .hero-video-wrap{inset:0}
 }
+
+/* phones: show the whole banner, including the brand name */
+@media (max-width: 860px) {
+  .ap-banner { aspect-ratio: 1000 / 562; clip-path: none !important; }
+  .ap-banner img { transform: none !important; }
+}

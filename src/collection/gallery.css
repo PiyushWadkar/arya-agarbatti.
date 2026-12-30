@@ -97,3 +97,9 @@
     row-gap: 30px !important;
   }
 }
+
+/* phones: fragrance filter stays on one line */
+@media (max-width: 600px) {
+  .gl .gl-filter { flex-wrap: nowrap; gap: 2px; max-width: calc(100vw - 24px); }
+  .gl .gl-filter button { padding: .5rem .6rem; font-size: .85rem; white-space: nowrap; }
+}

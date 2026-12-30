@@ -109,7 +109,7 @@ export default function Intro({ onReveal, onDone }) {
         x.fillStyle = gg; x.beginPath(); x.arc(bx, by, br, 0, 6.283); x.fill()
       }
       x.globalCompositeOperation = 'source-over'
-      const e = ease(clamp(t / 2.1)), z = lerp(7, 1, e), cx = lerp(TIP.x, 960, e), cy = lerp(TIP.y + 10, 560, e)
+      const e = ease(clamp(t / 2.1)), z = lerp(7, 1, e), cx = lerp(TIP.x, 960, e), cy = lerp(TIP.y + 10, 360, e)
       x.save(); x.translate(W / 2, H / 2); x.scale(z, z); x.translate(-cx, -cy); scene(t); x.restore()
       const ta = sm(1.8, 2.55, t), tg = sm(2.3, 2.9, t)
       if (ta > 0) {
@@ -119,7 +119,7 @@ export default function Intro({ onReveal, onDone }) {
         let wd = 0; for (const ch of name) wd += x.measureText(ch).width + sp
         wd -= sp
         let px = W / 2 - wd / 2
-        const py = H * 0.4
+        const py = H * 0.18
         x.shadowColor = 'rgba(255,250,240,.9)'; x.shadowBlur = 30; x.globalAlpha = ta
         const gg = x.createLinearGradient(0, py - 60, 0, py + 60)
         gg.addColorStop(0, '#8a5e22'); gg.addColorStop(0.5, '#4a2e12'); gg.addColorStop(1, '#7a5320')
@@ -138,7 +138,8 @@ export default function Intro({ onReveal, onDone }) {
       }
       g = x.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 1.05)
       g.addColorStop(0, 'rgba(60,35,10,0)'); g.addColorStop(1, 'rgba(60,35,10,.28)')
-      x.fillStyle = g; x.fillRect(0, 0, W, H)
+      x.fillStyle = g
+      if (window.innerWidth > window.innerHeight) x.fillRect(0, 0, W, H) // no boxed edge on phones
       const fi = 1 - sm(0, 0.25, t)
       if (fi > 0) { x.fillStyle = `rgba(20,12,4,${fi})`; x.fillRect(0, 0, W, H) }
     }

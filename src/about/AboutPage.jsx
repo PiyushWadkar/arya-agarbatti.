@@ -31,10 +31,10 @@ const Title = ({ children }) => (
   <h2 className="h2" aria-label={children}>{children.split(' ').map((w, k) => <span className="ap-w" key={k} aria-hidden="true"><span>{w}</span>&nbsp;</span>)}</h2>
 )
 const steps = [
-  ['Blend', 'Traditional fragrances, wood powders and plant binders come together.', <div className="ap-bloom" key="v">{ring(12, 'ap-petal')}</div>],
+  ['Blend', 'Traditional fragrances, wood powders and plant binders come together.', <img key="v" src="/images/making-blend.jpg" alt="A bowl of wood powder ready for blending" />],
   ['Roll', 'Fragrant paste is coated onto slim bamboo.', <img key="v" src="/images/making-worker.jpg" alt="A maker guiding bamboo sticks at the rolling machine" />],
   ['Dry', 'Sticks rest in stacks across a bright hall.', <img key="v" src="/images/making-drying.jpg" alt="Coloured incense sticks drying in the workshop" />],
-  ['Pack', 'Bundles are aligned by hand and packed.', <div className="ap-bundle" key="v">{ring(14, 'ap-rod')}</div>],
+  ['Pack', 'Bundles are aligned by hand and packed.', <img key="v" src="/images/making-packing.jpg" alt="Hands packing incense sticks into printed sleeves" />],
 ]
 
 export default function AboutPage() {
@@ -90,7 +90,6 @@ export default function AboutPage() {
       gsap.from('.ap-step', { y: 90, rotationY: -40, opacity: 0, transformPerspective: 900, duration: 1.3, stagger: 0.18, ease: 'power3.out', scrollTrigger: once('.ap-track') })
       gsap.from('.ap-line', { scaleX: 0, ease: 'none', scrollTrigger: scrub('.ap-track', { start: 'top 90%', end: 'top 35%' }) })
       gsap.to('.ap-spin', { rotation: 360, duration: 80, repeat: -1, ease: 'none' })
-      gsap.to('.ap-bundle', { rotationY: 360, duration: 16, repeat: -1, ease: 'none' })
       gsap.from('.ap-check', { x: 80, rotationY: -35, opacity: 0, duration: 1.1, stagger: 0.15, ease: 'power3.out', scrollTrigger: once('.ap-checks') })
       gsap.fromTo('.ap-zoom', { scale: 1.22, yPercent: -4 }, { scale: 1.04, yPercent: 4, ease: 'none', scrollTrigger: scrub('.ap-focus') })
       gsap.fromTo('.ap-sheen', { xPercent: -160 }, { xPercent: 260, duration: 2.4, ease: 'sine.inOut', repeat: -1, repeatDelay: 2.5 })
