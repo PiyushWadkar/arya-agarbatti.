@@ -1,40 +1,21 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { prefersReducedMotion, scrollToId } from '../lib/scroll'
-import { categories, allProducts } from './data'
-import SelectionPanel, { Stepper } from './SelectionPanel'
+import { getLenis, prefersReducedMotion, scrollToId } from '../lib/scroll'
+import { categories } from './data'
+import { useStored, lines, products, variant, maxQty } from './shop/store'
+import Listing from './shop/Listing'
+import Product from './shop/Product'
+import Order from './shop/Order'
 import './gallery.css'
 import './hero.css'
+import './shop/shop.css'
 
-gsap.registerPlugin(ScrollTrigger)
-const KEY = 'arya-selection'
-const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {} } catch { return {} } }
-
-const tilt = (e) => {
-  if (e.pointerType !== 'mouse' || prefersReducedMotion()) return
-  const r = e.currentTarget.getBoundingClientRect()
-  e.currentTarget.style.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 14}deg`)
-  e.currentTarget.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 22}deg`)
-}
-const level = (e) => { e.currentTarget.style.removeProperty('--rx'); e.currentTarget.style.removeProperty('--ry') }
 const bits = (n) => Array.from({ length: n }, (_, i) => <i key={i} style={{ '--i': i }} />)
-export default function Gallery() {
+
+// hero markup and entrance animation are unchanged
+function Hero({ choose }) {
   const root = useRef(null)
-  const fab = useRef(null)
-  const [filter, setFilter] = useState('rose')
-  const [picked, setPicked] = useState(load)
-  const [open, setOpen] = useState(false)
-  const cat = categories.find((c) => c.id === filter)
-  const items = allProducts.filter((p) => picked[p.id]).map((p) => ({ ...p, qty: picked[p.id] }))
-
-  useEffect(() => { try { sessionStorage.setItem(KEY, JSON.stringify(picked)) } catch { /* storage blocked */ } }, [picked])
-
-  useEffect(() => {
-    if (items.length && !prefersReducedMotion()) gsap.fromTo(fab.current, { scale: 1.25, rotate: -8 }, { scale: 1, rotate: 0, duration: 0.6, ease: 'elastic.out(1, .4)' })
-  }, [items.length])
-
-  // hero entrance, as on the original page
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
@@ -43,53 +24,8 @@ export default function Gallery() {
     }, root)
     return () => ctx.revert()
   }, [])
-
-  useLayoutEffect(() => {
-    if (prefersReducedMotion()) return
-    const ctx = gsap.context(() => {
-      gsap.from('.gl-line', { opacity: 0, y: 16, duration: 0.7, scrollTrigger: { trigger: '.gl-line', start: 'top 92%' } })
-      gsap.utils.toArray('.gl-item').forEach((el, n) => {
-        gsap.from(el, { opacity: 0, y: 48, rotationX: 8, transformPerspective: 1200, duration: 1, delay: (n % 4) * 0.08, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: el, start: 'top 90%' } })
-        gsap.fromTo(el.querySelector('.gl-swing'), { rotationY: -10 }, { rotationY: 10, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 1 } })
-      })
-    }, root)
-    ScrollTrigger.refresh()
-    return () => ctx.revert()
-  }, [filter])
-
-  const setQty = (id, n) => setPicked((all) => {
-    const next = { ...all, [id]: Math.min(n, 99) }
-    if (n < 1) delete next[id]
-    return next
-  })
-
-  // cards turn away before the next fragrance arrives
-  const change = (id) => {
-    const cards = root.current.querySelectorAll('.gl-item')
-    gsap.killTweensOf(cards)
-    if (prefersReducedMotion()) return setFilter(id)
-    if (id === filter) return gsap.to(cards, { opacity: 1, y: 0, duration: 0.3 })
-    gsap.to(cards, { opacity: 0, y: -24, duration: 0.3, stagger: 0.04, ease: 'power2.in', onComplete: () => setFilter(id) })
-  }
-  const choose = (id) => { change(id); scrollToId('explore') }
-
-  // a copy of the packet arcs into the selection button
-  const add = (e, id) => {
-    const img = e.currentTarget.closest('.gl-item').querySelector('.gl-box img')
-    setQty(id, 1)
-    if (prefersReducedMotion()) return
-    const from = img.getBoundingClientRect()
-    const to = fab.current.getBoundingClientRect()
-    const copy = img.cloneNode()
-    copy.className = 'gl-fly'
-    Object.assign(copy.style, { left: `${from.left}px`, top: `${from.top}px`, height: `${from.height}px`, width: `${from.width}px`, transform: 'none' })
-    root.current.appendChild(copy)
-    gsap.to(copy, { x: to.left + to.width / 2 - from.left - from.width / 2, duration: 0.9, ease: 'power1.in' })
-    gsap.to(copy, { y: to.top + to.height / 2 - from.top - from.height / 2, scale: 0.1, duration: 0.9, ease: 'power2.in', onComplete: () => copy.remove() })
-  }
-
   return (
-    <div className="gl" id="collection" ref={root} style={{ '--c': cat.color, '--t': cat.tint }}>
+    <div ref={root} style={{ '--c': categories[0].color, '--t': categories[0].tint }}>
       <section className="gl-hero">
       <header className="gl-head">
         <h1>Our fragrance collection</h1>
@@ -110,48 +46,47 @@ export default function Gallery() {
         ))}
       </div>
       </section>
+    </div>
+  )
+}
 
-      <div id="explore" />
-      <div className="gl-filter" role="group" aria-label="Choose a fragrance">
-        {categories.map((c) => (
-          <button key={c.id} style={{ '--c': c.color }} aria-pressed={filter === c.id} onClick={() => change(c.id)}>{c.name}</button>
-        ))}
-      </div>
+export default function Gallery() {
+  const [cart, setCart] = useStored('arya-cart', {})
+  const [wish, setWish] = useStored('arya-wishlist', [])
+  const [cat, setCat] = useState(() => new URLSearchParams(window.location.search).get('f') || 'all')
+  const { pathname } = useLocation()
+  const go = useNavigate()
+  const count = lines(cart).reduce((n, i) => n + i.qty, 0)
 
-      <section className={`gl-scene gl-${cat.id}`} key={filter} aria-label={`${cat.name} fragrances`}>
-        <p className="gl-line">{cat.line}</p>
-        <div className="gl-grid">
-          {cat.items.map((p) => (
-            <article key={p.id} className={`gl-item ${picked[p.id] ? 'is-picked' : ''}`}>
-              <div className="gl-stage" onPointerMove={tilt} onPointerLeave={level}>
-                <div className="gl-tilt"><div className="gl-swing"><div className="gl-spin"><div className="gl-box">
-                  <img src={p.img} alt={`${p.name} incense stick packet`} />
-                  <img className="gl-back" src={p.img} alt="" />
-                  <span className="gl-left" /><span className="gl-right" /><span className="gl-top" />
-                </div></div></div></div>
-              </div>
-              <h3>{p.name}</h3>
-              <p>{p.about}</p>
-              <dl>
-                <dt>Character</dt><dd>{p.notes}</dd>
-                <dt>When to light it</dt><dd>{p.use}</dd>
-              </dl>
-              {picked[p.id] ? (
-                <div className="gl-actions">
-                  <Stepper name={p.name} qty={picked[p.id]} setQty={(n) => setQty(p.id, n)} />
-                  <button className="gl-link" onClick={() => setQty(p.id, 0)}>Remove</button>
-                </div>
-              ) : <button className="gl-main" onClick={(e) => add(e, p.id)}>Add to selection</button>}
-            </article>
-          ))}
-        </div>
-      </section>
+  useEffect(() => { getLenis()?.scrollTo(0, { immediate: true }); window.scrollTo(0, 0) }, [pathname])
 
-      <button ref={fab} style={{ visibility: items.length ? 'visible' : 'hidden' }} className="gl-fab" onClick={() => setOpen(true)} aria-label={`Open your selection, ${items.length} products`}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Zm4 0a3 3 0 0 1 6 0" /></svg>
-        <b>{items.length}</b>
-      </button>
-      <SelectionPanel open={open} onClose={() => setOpen(false)} items={items} setQty={setQty} clear={() => setPicked({})} />
+  useEffect(() => {
+    if (!window.location.search.includes('f=')) return
+    const t = setTimeout(() => scrollToId('explore'), 500)
+    return () => clearTimeout(t)
+  }, [])
+
+  const setQty = (key, n) => setCart((all) => {
+    const [id, pack] = key.split('|')
+    const p = products.find((x) => x.id === id)
+    const next = { ...all, [key]: Math.min(n, p ? maxQty(variant(p, pack)) : 99) }
+    if (n < 1) delete next[key]
+    return next
+  })
+  const add = (p, pack, qty = 1) => { const key = pack ? `${p.id}|${pack}` : p.id; setQty(key, (cart[key] || 0) + qty) }
+  const toggle = (id) => setWish((w) => (w.includes(id) ? w.filter((x) => x !== id) : [...w, id]))
+  const card = { wish, toggle, add }
+  const order = { ...card, cart, setQty, clear: () => { setCart({}); go('/') } }
+
+  return (
+    <div className="gl" id="collection">
+      <Routes>
+        <Route path="/product/:id" element={<Product key={pathname} {...card} />} />
+        <Route path="/cart" element={<Order {...order} />} />
+        <Route path="/checkout" element={<Order {...order} checkout />} />
+        <Route path="*" element={<><Hero choose={(id) => { setCat(id); scrollToId('explore') }} /><Listing cat={cat} setCat={setCat} {...card} /></>} />
+      </Routes>
+      {count > 0 && pathname !== '/cart' && pathname !== '/checkout' && <Link className="sh-cart" key={count} to="/cart">Cart ({count})</Link>}
     </div>
   )
 }

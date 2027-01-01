@@ -34,6 +34,7 @@ export function scrollToY(y) {
 
 // Pinned sections live inside a pin-spacer; measure the spacer so the target is right from any scroll position.
 export function scrollToId(id) {
+  if (id === 'collection' && !document.getElementById(id)) return window.location.assign('/collection.html')
   const el = document.getElementById(id)
   if (!el) return
   const target = el.closest('.pin-spacer') || el
@@ -58,3 +59,5 @@ if (typeof window !== 'undefined') {
     if (link && window.location.pathname !== '/collection.html') { e.preventDefault(); e.stopPropagation(); window.location.assign('/collection.html') }
   }, true)
 }
+
+if (typeof window !== 'undefined' && window.location.pathname === '/' && window.location.hash === '#collection') window.location.replace('/collection.html')

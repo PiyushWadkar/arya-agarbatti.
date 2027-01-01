@@ -1,12 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { scrollToId } from '../lib/scroll'
+import './hero-live.css'
 
-gsap.registerPlugin(ScrollTrigger)
+// positions are % of the 16:9 video frame: [id, name, left, width]
+const packs = [['rose', 'Rose', 44.6, 7.1], ['lavender', 'Lavender', 51.8, 6.8], ['mogra', 'Mogra', 58.7, 6], ['sandalwood', 'Sandalwood', 64.8, 7.8]]
 
 export default function Hero({ ready }) {
   const root = useRef(null)
+  const video = useRef(null)
+  // each fragrance has 3 seconds of the 12 second video
+  const show = (i) => { if (video.current) { video.current.currentTime = i * 3 + 0.1; video.current.play().catch(() => {}) } }
   const [videoOn, setVideoOn] = useState(false)
   const [videoFailed, setVideoFailed] = useState(false)
 
@@ -44,17 +48,6 @@ export default function Hero({ ready }) {
           stagger: 0.12,
           ease: 'power3.out'
         }, 1.2)
-
-      gsap.to('.hero-video-wrap', {
-        yPercent: 10,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: root.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true
-        }
-      })
     }, root)
 
     return () => ctx.revert()
@@ -76,6 +69,9 @@ export default function Hero({ ready }) {
 
           {!videoFailed && (
             <video
+              ref={video}
+              disablePictureInPicture
+              aria-hidden="true"
               className={`hero-video ${videoOn ? 'on' : ''}`}
               src="/videos/arya-hero-video-fixed.mp4"
               poster="/images/hero-poster.jpg"
@@ -88,6 +84,17 @@ export default function Hero({ ready }) {
               onError={() => setVideoFailed(true)}
             />
           )}
+
+          <div className="hero-hot">
+            {packs.map(([id, name, left, width], i) => (
+              <a key={id} className="hero-pack" href={`/collection.html?f=${id}`} aria-label={`Shop ${name}`} style={{ left: `${left}%`, width: `${width}%` }} onPointerEnter={(e) => e.pointerType === 'mouse' && show(i)}>
+                <span>Shop {name}</span>
+              </a>
+            ))}
+            {packs.map(([id, name], i) => (
+              <button key={id} className="hero-pick" aria-label={`Show ${name}`} style={{ left: `${6.4 + i * 2.05}%` }} onClick={() => show(i)} />
+            ))}
+          </div>
         </div>
       </div>
 

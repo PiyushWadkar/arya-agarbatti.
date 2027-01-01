@@ -4,12 +4,12 @@ import gsap from 'gsap'
 import { getLenis, prefersReducedMotion } from '../lib/scroll'
 import { fields, validate, newReference, chatLink } from './enquiry'
 
-export function Stepper({ name, qty, setQty }) {
+export function Stepper({ name, qty, setQty, max = 99 }) {
   return (
     <span className="gl-step">
       <button type="button" aria-label={`Decrease ${name}`} disabled={qty <= 1} onClick={() => setQty(qty - 1)}>−</button>
       <output aria-live="polite">{qty}</output>
-      <button type="button" aria-label={`Increase ${name}`} disabled={qty >= 99} onClick={() => setQty(qty + 1)}>+</button>
+      <button type="button" aria-label={`Increase ${name}`} disabled={qty >= max} onClick={() => setQty(qty + 1)}>+</button>
     </span>
   )
 }

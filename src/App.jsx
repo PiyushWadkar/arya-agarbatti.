@@ -6,7 +6,6 @@ import Intro from './components/Intro'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
-import Collection from './components/Collection'
 import Art from './components/Art'
 import Heritage from './components/Heritage'
 import Footer from './components/Footer'
@@ -41,7 +40,6 @@ export default function App() {
       <main>
         <Hero ready={ready} />
         <About />
-        <Collection />
         <Art />
         <Heritage />
       </main>

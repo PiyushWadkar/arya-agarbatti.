@@ -69,7 +69,7 @@ export default function Intro({ onReveal, onDone }) {
       x.strokeStyle = 'rgba(255,235,180,.7)'; x.lineWidth = 3; x.beginPath(); x.moveTo(510, 787); x.quadraticCurveTo(780, 764, 1060, 782); x.stroke()
       const pr = rng(21), cols = [['#f4a6b8', '#d9728f'], ['#f7b14a', '#e07a1c'], ['#fff3e0', '#e9cfa0']]
       for (let i = 0; i < 16; i++) {
-        const c = cols[i % 3], a = pr() * 6.28, px = 520 + pr() * 620, py = 830 + pr() * 70
+        const c = cols[i % 3], a = pr() * 6.28, px = 505 + pr() * 560, py = 830 + pr() * 70
         petal(px, py, a, 20 + pr() * 14, c[0], c[1])
       }
       x.save(); x.lineCap = 'round'
@@ -109,7 +109,7 @@ export default function Intro({ onReveal, onDone }) {
         x.fillStyle = gg; x.beginPath(); x.arc(bx, by, br, 0, 6.283); x.fill()
       }
       x.globalCompositeOperation = 'source-over'
-      const e = ease(clamp(t / 2.1)), z = lerp(7, 1, e), cx = lerp(TIP.x, 960, e), cy = lerp(TIP.y + 10, 360, e)
+      const e = ease(clamp(t / 2.1)), z = lerp(7, 0.85, e), cx = lerp(TIP.x, 785, e), cy = lerp(TIP.y + 10, 347, e) // 785 = centre of the holder
       x.save(); x.translate(W / 2, H / 2); x.scale(z, z); x.translate(-cx, -cy); scene(t); x.restore()
       const ta = sm(1.8, 2.55, t), tg = sm(2.3, 2.9, t)
       if (ta > 0) {

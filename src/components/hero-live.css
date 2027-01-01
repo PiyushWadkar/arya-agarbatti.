@@ -1,0 +1,18 @@
+.hero-video-wrap { container-type: size; }
+.hero-video { pointer-events: none; }
+/* same box as the video under object-fit: cover, so links stay on the packets */
+.hero-hot { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(100cqw, 177.78cqh); aspect-ratio: 16 / 9; }
+.hero-pack { position: absolute; top: 48%; height: 39%; border-radius: 6px; transition: box-shadow .3s; }
+.hero-pack:hover, .hero-pack:focus-visible { box-shadow: 0 18px 30px -10px rgba(60, 30, 10, .55), 0 0 0 2px #c9a063; }
+.hero-pack span { position: absolute; left: 50%; bottom: 100%; translate: -50% -8px; white-space: nowrap; background: #241b14; color: #fff; padding: 4px 12px; border-radius: 99px; font-size: .85rem; opacity: 0; pointer-events: none; }
+.hero-pack:hover span, .hero-pack:focus-visible span { opacity: 1; }
+.hero-pick { position: absolute; top: 56.7%; width: 2%; aspect-ratio: 1; translate: -50% -50%; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.hero-pick:focus-visible { outline: 2px solid #a98241; }
+
+/* desktop: full width and full frame, so the hero takes the video's own height */
+@media (min-width: 861px) {
+  .hero#top { height: calc(56.25vw + 84px); }
+  .hero .hero-cue { display: none; }
+  /* button sits just under the text inside the video */
+  .hero#top .hero-cta { top: calc(84px + (100cqh - 84px) / 2 + 56.25cqw * .19); }
+}
